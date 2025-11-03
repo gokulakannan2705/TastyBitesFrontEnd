@@ -1,6 +1,7 @@
 import React from "react";
 import { Facebook, Instagram, Twitter, Youtube } from "lucide-react";
 
+
 const Footer = () => {
   return (
     <footer className="bg-[#fff7f2] text-gray-700 py-12 px-20">
