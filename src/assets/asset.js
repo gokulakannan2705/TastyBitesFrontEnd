@@ -11,6 +11,7 @@ import BeefStroganoff from './BeefStroganoff.webp';
 import VegetableFriedRice from './VegetableFriedRice.jpg';
 import ButterChicken from './ButterChicken.webp';
 import MuttonCurry from './MuttonCurry.jpg';
+import UserProfilePic from './UserProfile.png';    
 
 export const assets = {
     bg,
@@ -25,5 +26,6 @@ export const assets = {
     BeefStroganoff,
     VegetableFriedRice,
     ButterChicken,
-    MuttonCurry
+    MuttonCurry,
+    UserProfilePic
 };

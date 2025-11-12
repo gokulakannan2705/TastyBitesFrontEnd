@@ -4,7 +4,7 @@ import { assets } from '../assets/asset'
 const LandingPage = () => {
     return (
         <>
-            <div className="flex px-[150px] items-center justify-center h-screen gap-30">
+            <div className="flex px-[150px] items-center justify-center min-h-[600px] gap-30">
                 <div className="text-left space-y-30">
                     <h1 className="text-5xl font-bold mb-6 leading-snug">
                         Learn. <span className='text-orange-500'>Cook.</span> Share. <br /> Cooking Made Easy.

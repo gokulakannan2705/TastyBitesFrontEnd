@@ -26,8 +26,9 @@ const AdminPanel = () => {
 
   const fetchRecipes = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/recipes");
-      const data = await res.json();
+      const res = await fetch("http://localhost:5000/api/recipes", {
+        cache: "no-store",
+      }); const data = await res.json();
       if (res.ok) setRecipes(data);
     } catch (err) {
       console.error("Error fetching recipes:", err);
@@ -57,23 +58,8 @@ const AdminPanel = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const allValues = [
-      recipe.title,
-      recipe.category,
-      recipe.foodName,
-      recipe.time,
-      recipe.people,
-      recipe.rating,
-      recipe.level,
-      recipe.image,
-      recipe.desc,
-      recipe.bestServedWith,
-      ...recipe.ingredients,
-      ...recipe.instructions,
-    ];
-
-    if (allValues.some((v) => v.trim() === "")) {
-      alert("❌ Please fill all fields before submitting.");
+    if (!recipe.title || !recipe.category || !recipe.foodName) {
+      alert("❌ Title, Category & Food Name are required.");
       return;
     }
 
@@ -93,7 +79,7 @@ const AdminPanel = () => {
       if (res.ok) {
         alert(editId ? "✅ Recipe updated!" : "✅ Recipe added!");
         resetForm();
-        fetchRecipes();
+        await fetchRecipes();
       } else {
         alert(data.message || "❌ Error saving recipe.");
       }
@@ -172,53 +158,53 @@ const AdminPanel = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm text-gray-700 mb-1">Title</label>
-              <input name="title" value={recipe.title} onChange={handleChange} placeholder="Creamy Pasta" className="w-full p-2 border border-gray-300 rounded-md text-gray-500"/>
+              <input name="title" value={recipe.title} onChange={handleChange} placeholder="Creamy Pasta" className="w-full p-2 border border-gray-300 rounded-md text-gray-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-700 mb-1">Category</label>
-              <input name="category" value={recipe.category} onChange={handleChange} placeholder="Main Dish" className="w-full p-2 border border-gray-300 rounded-md text-gray-500"/>
+              <input name="category" value={recipe.category} onChange={handleChange} placeholder="Main Dish" className="w-full p-2 border border-gray-300 rounded-md text-gray-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-700 mb-1">Food Name</label>
-              <input name="foodName" value={recipe.foodName} onChange={handleChange} placeholder="Pasta" className="w-full p-2 border border-gray-300 rounded-md text-gray-500"/>
+              <input name="foodName" value={recipe.foodName} onChange={handleChange} placeholder="Pasta" className="w-full p-2 border border-gray-300 rounded-md text-gray-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-700 mb-1">Image URL</label>
-              <input name="image" value={recipe.image} onChange={handleChange} placeholder="https://example.com/pasta.jpg" className="w-full p-2 border border-gray-300 rounded-md text-gray-500"/>
+              <input name="image" value={recipe.image} onChange={handleChange} placeholder="https://example.com/pasta.jpg" className="w-full p-2 border border-gray-300 rounded-md text-gray-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-700 mb-1">Cooking Time</label>
-              <input name="time" value={recipe.time} onChange={handleChange} placeholder="30 min" className="w-full p-2 border border-gray-300 rounded-md text-gray-500"/>
+              <input name="time" value={recipe.time} onChange={handleChange} placeholder="30 min" className="w-full p-2 border border-gray-300 rounded-md text-gray-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-700 mb-1">People Served</label>
-              <input name="people" value={recipe.people} onChange={handleChange} placeholder="4 people" className="w-full p-2 border border-gray-300 rounded-md text-gray-500"/>
+              <input name="people" value={recipe.people} onChange={handleChange} placeholder="4 people" className="w-full p-2 border border-gray-300 rounded-md text-gray-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-700 mb-1">Rating</label>
-              <input name="rating" type="number" step="0.1" value={recipe.rating} onChange={handleChange} placeholder="4.5" className="w-full p-2 border border-gray-300 rounded-md text-gray-500"/>
+              <input name="rating" type="number" step="0.1" value={recipe.rating} onChange={handleChange} placeholder="4.5" className="w-full p-2 border border-gray-300 rounded-md text-gray-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-700 mb-1">Level</label>
-              <input name="level" value={recipe.level} onChange={handleChange} placeholder="Easy / Medium / Hard" className="w-full p-2 border border-gray-300 rounded-md text-gray-500"/>
+              <input name="level" value={recipe.level} onChange={handleChange} placeholder="Easy / Medium / Hard" className="w-full p-2 border border-gray-300 rounded-md text-gray-500" />
             </div>
           </div>
 
           {/* Description & Best Served With */}
           <div className="mt-6">
             <label className="block text-sm text-gray-700 mb-1">Description</label>
-            <textarea name="desc" value={recipe.desc} onChange={handleChange} rows={3} placeholder="Rich and creamy pasta..." className="w-full p-2 border border-gray-300 rounded-md text-gray-500"/>
+            <textarea name="desc" value={recipe.desc} onChange={handleChange} rows={3} placeholder="Rich and creamy pasta..." className="w-full p-2 border border-gray-300 rounded-md text-gray-500" />
           </div>
           <div className="mt-6">
             <label className="block text-sm text-gray-700 mb-1">Best Served With</label>
-            <input name="bestServedWith" value={recipe.bestServedWith} onChange={handleChange} placeholder="Garlic bread or salad" className="w-full p-2 border border-gray-300 rounded-md text-gray-500"/>
+            <input name="bestServedWith" value={recipe.bestServedWith} onChange={handleChange} placeholder="Garlic bread or salad" className="w-full p-2 border border-gray-300 rounded-md text-gray-500" />
           </div>
 
           {/* Ingredients */}
           <div className="mt-6">
             <label className="block text-sm text-gray-700 mb-1">Ingredients</label>
             {recipe.ingredients.map((ing, i) => (
-              <input key={i} value={ing} onChange={(e) => handleIngredientChange(e, i)} placeholder={`Ingredient ${i + 1}`} className="w-full mt-2 p-2 border border-gray-300 rounded-md text-gray-500"/>
+              <input key={i} value={ing} onChange={(e) => handleIngredientChange(e, i)} placeholder={`Ingredient ${i + 1}`} className="w-full mt-2 p-2 border border-gray-300 rounded-md text-gray-500" />
             ))}
             <button type="button" onClick={() => setRecipe((p) => ({ ...p, ingredients: [...p.ingredients, ""] }))} className="mt-2 px-3 py-1 bg-orange-500 text-white rounded-md">+ Add Ingredient</button>
           </div>
@@ -227,7 +213,7 @@ const AdminPanel = () => {
           <div className="mt-6">
             <label className="block text-sm text-gray-700 mb-1">Instructions</label>
             {recipe.instructions.map((step, i) => (
-              <input key={i} value={step} onChange={(e) => handleInstructionChange(e, i)} placeholder={`Step ${i + 1}`} className="w-full mt-2 p-2 border border-gray-300 rounded-md text-gray-500"/>
+              <input key={i} value={step} onChange={(e) => handleInstructionChange(e, i)} placeholder={`Step ${i + 1}`} className="w-full mt-2 p-2 border border-gray-300 rounded-md text-gray-500" />
             ))}
             <button type="button" onClick={() => setRecipe((p) => ({ ...p, instructions: [...p.instructions, ""] }))} className="mt-2 px-3 py-1 bg-orange-500 text-white rounded-md">+ Add Step</button>
           </div>
@@ -251,7 +237,7 @@ const AdminPanel = () => {
           {recipes.map((r) => (
             <div key={r._id} className="flex items-center justify-between bg-white border border-gray-200 rounded-lg shadow-sm p-3">
               <div className="flex items-center gap-3">
-                <img src={r.image} alt={r.foodName} className="w-[50px] h-[50px] rounded-full object-cover"/>
+                <img src={r.image} alt={r.foodName} className="w-[50px] h-[50px] rounded-full object-cover" />
                 <p className="font-medium text-gray-800 text-sm">{r.foodName}</p>
               </div>
               <div className="flex gap-2">

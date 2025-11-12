@@ -14,35 +14,47 @@ const App = () => {
   return (
     <Router>
       <Routes>
-        {/* Only Login Page - No Navbar or Footer */}
+        {/* Login page only */}
         <Route path="/" element={<Login />} />
 
-        {/* All Other Routes with Navbar & Footer */}
+        {/* All other pages include Navbar + Footer */}
         <Route
           path="*"
           element={
             <>
               <Navbar />
-              {/* Main Page Routes */}
-              <Routes>
-                <Route
-                  path="/home"
-                  element={
-                    <>
-                      <LandingPage />
-                      <Categories />
-                      <Features />
-                    </>
-                  }
-                />
-                <Route path="/categories" element={<Categories />} />
-                <Route path="/features" element={<Features />} />
-                <Route path="/dishes/:category" element={<Dishes />} />
-                <Route path="/recipe/:id" element={<ViewRecipePage />} />
-                <Route path="/admin" element={<AdminPanel />} />
-              </Routes>
 
-              <Footer />
+              <div className="pt-[100px]">
+                <Routes>
+                  <Route
+                    path="/home"
+                    element={
+                      <>
+                        {/* Sections with IDs for smooth scroll */}
+                        <div id="home">
+                          <LandingPage />
+                        </div>
+
+                        <div id="categories">
+                          <Categories />
+                        </div>
+
+                        <div id="recipes">
+                          <Features />
+                        </div>
+                      </>
+                    }
+                  />
+
+                  <Route path="/dishes/:category" element={<Dishes />} />
+                  <Route path="/recipe/:id" element={<ViewRecipePage />} />
+                  <Route path="/admin" element={<AdminPanel />} />
+                </Routes>
+              </div>
+
+              <div id="contact">
+                <Footer />
+              </div>
             </>
           }
         />

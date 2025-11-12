@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import {
   Utensils,
   Coffee,
@@ -11,19 +12,58 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-const categories = [
-  { id: 1, icon: <Utensils size={28} />, title: "Main Dishes", recipes: 180 },
-  { id: 2, icon: <Coffee size={28} />, title: "Breakfast", recipes: 95 },
-  { id: 3, icon: <IceCream size={28} />, title: "Desserts", recipes: 120 },
-  { id: 4, icon: <Leaf size={28} />, title: "Salads", recipes: 75 },
-  { id: 5, icon: <Pizza size={28} />, title: "Pizza & Pasta", recipes: 85 },
-  { id: 6, icon: <Snowflake size={28} />, title: "Frozen Treats", recipes: 45 },
-  { id: 7, icon: <Fish size={28} />, title: "Seafood", recipes: 60 },
-  { id: 8, icon: <Soup size={28} />, title: "Soups", recipes: 55 },
-];
-
 const Categories = () => {
   const navigate = useNavigate();
+
+  // ✅ States for all categories
+  const [mainDishes, setMainDishes] = useState([]);
+  const [breakfast, setBreakfast] = useState([]);
+  const [desserts, setDesserts] = useState([]);
+  const [salads, setSalads] = useState([]);
+  const [pizzaPasta, setPizzaPasta] = useState([]);
+  const [frozen, setFrozen] = useState([]);
+  const [seafood, setSeafood] = useState([]);
+  const [soups, setSoups] = useState([]);
+
+  // ✅ Fetch all categories from backend
+  useEffect(() => {
+    axios.get("http://localhost:5000/api/recipes/category/Main Dishes")
+      .then(res => setMainDishes(res.data));
+
+    axios.get("http://localhost:5000/api/recipes/category/Breakfast")
+      .then(res => setBreakfast(res.data));
+
+    axios.get("http://localhost:5000/api/recipes/category/Desserts")
+      .then(res => setDesserts(res.data));
+
+    axios.get("http://localhost:5000/api/recipes/category/Salads")
+      .then(res => setSalads(res.data));
+
+    axios.get("http://localhost:5000/api/recipes/category/Pizza Pasta")
+      .then(res => setPizzaPasta(res.data));
+
+    axios.get("http://localhost:5000/api/recipes/category/Frozen Treats")
+      .then(res => setFrozen(res.data));
+
+    axios.get("http://localhost:5000/api/recipes/category/Seafood")
+      .then(res => setSeafood(res.data));
+
+    axios.get("http://localhost:5000/api/recipes/category/Soups")
+      .then(res => setSoups(res.data));
+
+  }, []);
+
+  // ✅ Dynamic categories array
+  const categories = [
+    { id: 1, icon: <Utensils size={28} />, title: "Main Dishes", data: mainDishes },
+    { id: 2, icon: <Coffee size={28} />, title: "Breakfast", data: breakfast },
+    { id: 3, icon: <IceCream size={28} />, title: "Desserts", data: desserts },
+    { id: 4, icon: <Leaf size={28} />, title: "Salads", data: salads },
+    { id: 5, icon: <Pizza size={28} />, title: "Pizza Pasta", data: pizzaPasta },
+    { id: 6, icon: <Snowflake size={28} />, title: "Frozen Treats", data: frozen },
+    { id: 7, icon: <Fish size={28} />, title: "Seafood", data: seafood },
+    { id: 8, icon: <Soup size={28} />, title: "Soups", data: soups },
+  ];
 
   const handleCategoryClick = (title) => {
     const formatted = title.toLowerCase().replace(/ & /g, "-").replace(/\s+/g, "-");
@@ -50,7 +90,9 @@ const Categories = () => {
               {cat.icon}
             </div>
             <h3 className="text-lg font-semibold text-gray-800">{cat.title}</h3>
-            <p className="text-sm text-gray-500">{cat.recipes} recipes</p>
+
+            {/* ✅ Count comes from MongoDB */}
+            <p className="text-sm text-gray-500">{cat.data.length} recipes</p>
           </div>
         ))}
       </div>

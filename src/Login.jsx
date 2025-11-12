@@ -44,8 +44,17 @@ const Login = () => {
             formData.email === "example@gmail.com" &&
             formData.password === "12345"
           ) {
-            alert("Logged in as ADMIN");
+            alert("✅😄 Admin registered successfully!");
+
+            // ✅ Save special admin data
+            localStorage.setItem("user", JSON.stringify({
+              name: "Agilandeswari P",
+              email: "owner of Tasty Bites",
+              role: "admin"
+            }));
+
             navigate("/admin");
+
           } else {
             alert("Invalid admin credentials");
           }
@@ -65,7 +74,11 @@ const Login = () => {
 
             const data = await response.json();
             if (response.ok) {
-              alert("User registered successfully!");
+              alert("✅😄 User registered successfully!");
+
+              // ✅ Save user details
+              localStorage.setItem("user", JSON.stringify(data.user));
+
               navigate("/home");
             } else {
               alert(data.message);
@@ -83,7 +96,11 @@ const Login = () => {
 
             const data = await response.json();
             if (response.ok) {
-              alert("Logged in as USER");
+              alert("✅😄 Login Successful");
+
+              // ✅ Save user details
+              localStorage.setItem("user", JSON.stringify(data.user));
+
               navigate("/home");
             } else {
               alert(data.message);
@@ -92,7 +109,7 @@ const Login = () => {
         }
       } catch (error) {
         console.error(error);
-        alert("Something went wrong");
+        alert("❌ Login failed");
       }
     }
   };

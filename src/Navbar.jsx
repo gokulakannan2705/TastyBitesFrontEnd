@@ -1,55 +1,127 @@
-import React, { useState } from "react";
-import { Search, Heart, User, X } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Search, Heart, User, X, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { assets } from "./assets/asset";
 
 const Navbar = () => {
-  const [isLoginOpen, setIsLoginOpen] = useState(false);
-  const [role, setRole] = useState("user");
-  const [isRegistering, setIsRegistering] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-  });
-  const [errors, setErrors] = useState({});
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isWishlistOpen, setIsWishlistOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchText, setSearchText] = useState("");
 
-  const handleLoginToggle = () => setIsLoginOpen(!isLoginOpen);
+  const [loggedUser, setLoggedUser] = useState(null);
+  const [wishlist, setWishlist] = useState([]);
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+  const [allRecipes, setAllRecipes] = useState([]);
+  const [filtered, setFiltered] = useState([]);
+
+  useEffect(() => {
+    const stored = localStorage.getItem("user");
+    if (stored) setLoggedUser(JSON.parse(stored));
+  }, []);
+
+  useEffect(() => {
+    const handleStorageChange = () => {
+      const stored = localStorage.getItem("user");
+      setLoggedUser(stored ? JSON.parse(stored) : null);
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow =
+      isWishlistOpen || isProfileOpen ? "hidden" : "auto";
+
+    return () => (document.body.style.overflow = "auto");
+  }, [isWishlistOpen, isProfileOpen]);
+
+  useEffect(() => {
+    if (isWishlistOpen) {
+      const stored = JSON.parse(localStorage.getItem("wishlist")) || [];
+      setWishlist(stored);
+    }
+  }, [isWishlistOpen]);
+
+  useEffect(() => {
+    const closeSearch = (e) => {
+      if (
+        !e.target.closest(".search-box") &&
+        !e.target.closest(".search-icon")
+      ) {
+        setIsSearchOpen(false);
+      }
+    };
+    window.addEventListener("click", closeSearch);
+    return () => window.removeEventListener("click", closeSearch);
+  }, []);
+
+  // ✅ Fetch all dishes when search opens
+  useEffect(() => {
+    if (isSearchOpen) {
+      fetch("http://localhost:5000/api/recipes") // change to your API
+        .then((res) => res.json())
+        .then((data) => {
+          setAllRecipes(data);
+          setFiltered(data);   // ✅ show all 92 dishes immediately
+        })
+        .catch((err) => console.log("Fetch error:", err));
+    }
+  }, [isSearchOpen]);
+
+  // ✅ Live search
+  useEffect(() => {
+    if (searchText.trim() === "") {
+      setFiltered(allRecipes);   // ✅ show all dishes if empty
+    } else {
+      setFiltered(
+        allRecipes.filter((item) =>
+          item.title.toLowerCase().includes(searchText.toLowerCase())
+        )
+      );
+    }
+  }, [searchText, allRecipes]);
+
+  // ✅ Remove wishlist item
+  const removeFromWishlist = (id) => {
+    const updated = wishlist.filter((item) => item._id !== id);
+    setWishlist(updated);
+    localStorage.setItem("wishlist", JSON.stringify(updated));
+
+    const liked = JSON.parse(localStorage.getItem("liked")) || {};
+    liked[id] = false;
+    localStorage.setItem("liked", JSON.stringify(liked));
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    let newErrors = {};
+  // ✅ Logout
+  const handleLogout = () => {
+    localStorage.removeItem("user");
+    setLoggedUser(null);
+    setIsProfileOpen(false);
+    window.location.href = "/";
+  };
 
-    if (isRegistering && !formData.name.trim())
-      newErrors.name = "Name is required";
-    if (!formData.email.trim()) newErrors.email = "Email is required";
-    else if (!/\S+@\S+\.\S+/.test(formData.email))
-      newErrors.email = "Invalid email address";
-    if (!formData.password.trim())
-      newErrors.password = "Password is required";
-    if (isRegistering && formData.password !== formData.confirmPassword)
-      newErrors.confirmPassword = "Passwords do not match";
+  const scrollToSection = (id) => {
+    if (location.pathname !== "/home") {
+      navigate("/home");
 
-    setErrors(newErrors);
+      // delay to ensure elements load before scroll
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+      }, 200);
 
-    if (Object.keys(newErrors).length === 0) {
-      if (isRegistering) {
-        alert(`Account created successfully as ${role.toUpperCase()}`);
-      } else {
-        alert(`Logged in as ${role.toUpperCase()}`);
-      }
-      setIsLoginOpen(false);
+    } else {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth" });
     }
   };
-
   return (
     <>
-      {/* Navbar */}
-      <div className="flex justify-between items-center shadow-sm px-[100px] py-4">
+      {/* NAVBAR */}
+      <div className="fixed top-0 left-0 right-0 flex justify-between items-center shadow-sm px-[100px] py-4 bg-white z-50">
+        {/* Logo */}
         <div className="flex items-center gap-2">
           <h2 className="bg-orange-500 text-white p-2 text-lg font-bold rounded-full">
             TB
@@ -57,199 +129,206 @@ const Navbar = () => {
           <p className="text-2xl font-bold">Tasty Bites</p>
         </div>
 
+        {/* Menu */}
         <div className="font-medium text-[16px]">
           <ul className="flex items-center gap-8">
-            <li>
-              <Link to="/home" className="hover:text-orange-500 transition">
-                Home
-              </Link>
-            </li>
-            <li>
-              <Link to="/categories" className="hover:text-orange-500 transition">
-                Categories
-              </Link>
-            </li>
-            <li>
-              <Link to="/features" className="hover:text-orange-500 transition">
-                Recipes
-              </Link>
-            </li>
-            <li>
-              <Link to="/contact" className="hover:text-orange-500 transition">
-                Contact Us
-              </Link>
-            </li>
-          </ul>
 
+            <li>
+              <button onClick={() => scrollToSection("home")} className="hover:text-orange-500">
+                Home
+              </button>
+            </li>
+
+            <li>
+              <button onClick={() => scrollToSection("categories")} className="hover:text-orange-500">
+                Categories
+              </button>
+            </li>
+
+            <li>
+              <button onClick={() => scrollToSection("recipes")} className="hover:text-orange-500">
+                Recipes
+              </button>
+            </li>
+
+            <li>
+              <button onClick={() => scrollToSection("contact")} className="hover:text-orange-500">
+                Contact Us
+              </button>
+            </li>
+
+          </ul>
         </div>
 
+        {/* Icons */}
         <div className="flex items-center gap-6 text-gray-700">
-          <Search className="w-6 h-6 cursor-pointer hover:text-blue-500" />
-          <Heart className="w-6 h-6 cursor-pointer hover:text-red-500" />
+          <Search
+            className="w-6 h-6 cursor-pointer hover:text-blue-500 search-icon"
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsSearchOpen(!isSearchOpen);
+            }}
+          />
+
+          <Heart
+            className="w-6 h-6 cursor-pointer hover:text-red-500"
+            onClick={() => setIsWishlistOpen(true)}
+          />
+
           <User
             className="w-6 h-6 cursor-pointer hover:text-green-500"
-            onClick={handleLoginToggle}
+            onClick={() => setIsProfileOpen(true)}
           />
         </div>
       </div>
 
-      {/* Login Modal */}
-      {isLoginOpen && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
-          <div className="bg-white w-[350px] h-auto max-w-[90%] p-6 rounded-xl relative shadow-lg">
-            {/* Close Icon */}
-            <X
-              className="absolute top-4 right-4 w-6 h-6 cursor-pointer"
-              onClick={handleLoginToggle}
-            />
+      {/* ✅ SEARCH DROPDOWN */}
+      {isSearchOpen && (
+        <div className="absolute left-0 right-0 top-[70px] flex justify-center z-[9999]">
 
-            <h2 className="text-2xl font-bold text-center mb-6">
-              {isRegistering ? "Create Account" : "Login"}
-            </h2>
+          <div className="search-box relative bg-white shadow-lg p-3 rounded-xl w-[60%] flex flex-col gap-3"
+            onClick={(e) => e.stopPropagation()}>
 
-            {/* Role Toggle */}
-            <div className="flex justify-center gap-4 mb-6">
-              {["user", "admin"].map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  className={`px-4 py-2 rounded-md font-medium transition ${role === r
-                    ? "bg-orange-500 text-white shadow-md"
-                    : "bg-gray-100 text-gray-600 hover:bg-orange-100"
-                    }`}
-                  onClick={() => {
-                    setRole(r);
-                    setIsRegistering(false);
-                  }}
-                >
-                  {r.charAt(0).toUpperCase() + r.slice(1)}
-                </button>
-              ))}
+            {/* === SEARCH INPUT === */}
+            <div className="flex items-center gap-3">
+              <Search className="w-5 h-5 text-gray-500" />
+
+              <input
+                type="text"
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                placeholder="Search recipes..."
+                className="w-full outline-none text-gray-700"
+              />
+
+              <X
+                className="w-5 h-5 cursor-pointer text-gray-500 hover:text-red-500"
+                onClick={() => setIsSearchOpen(false)}
+              />
             </div>
 
-            {/* Form */}
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {isRegistering && (
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Name
-                  </label>
-                  <input
-                    type="text"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    placeholder="Enter full name"
-                    className={`w-full px-3 py-2 border rounded-md outline-none text-sm ${errors.name
-                      ? "border-red-500 focus:ring-red-500"
-                      : "border-gray-300 focus:ring-orange-500"
-                      }`}
-                  />
-                  {errors.name && (
-                    <p className="text-red-500 text-xs mt-1">{errors.name}</p>
-                  )}
-                </div>
+            {/* === THE DROPDOWN LIST === */}
+            <div className="bg-white shadow-xl rounded-lg max-h-80 overflow-y-auto p-3 mt-2 z-[9999]">
+
+              {filtered.length === 0 && (
+                <p className="text-center text-gray-500">No dishes found</p>
               )}
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Email
-                </label>
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="Enter email"
-                  className={`w-full px-3 py-2 border rounded-md outline-none text-sm ${errors.email
-                    ? "border-red-500 focus:ring-red-500"
-                    : "border-gray-300 focus:ring-orange-500"
-                    }`}
-                />
-                {errors.email && (
-                  <p className="text-red-500 text-xs mt-1">{errors.email}</p>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Password
-                </label>
-                <input
-                  type="password"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  placeholder="Enter password"
-                  className={`w-full px-3 py-2 border rounded-md outline-none text-sm ${errors.password
-                    ? "border-red-500 focus:ring-red-500"
-                    : "border-gray-300 focus:ring-orange-500"
-                    }`}
-                />
-                {errors.password && (
-                  <p className="text-red-500 text-xs mt-1">{errors.password}</p>
-                )}
-              </div>
-
-              {isRegistering && (
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Confirm Password
-                  </label>
-                  <input
-                    type="password"
-                    name="confirmPassword"
-                    value={formData.confirmPassword}
-                    onChange={handleChange}
-                    placeholder="Confirm password"
-                    className={`w-full px-3 py-2 border rounded-md outline-none text-sm ${errors.confirmPassword
-                      ? "border-red-500 focus:ring-red-500"
-                      : "border-gray-300 focus:ring-orange-500"
-                      }`}
+              {filtered.map((item) => (
+                <Link
+                  to={`/recipe/${item._id}`}
+                  key={item._id}
+                  className="flex items-center gap-4 p-2 hover:bg-gray-100 rounded-lg cursor-pointer"
+                  onClick={() => setIsSearchOpen(false)}
+                >
+                  <img
+                    src={item.image}
+                    className="w-14 h-14 rounded-lg object-cover"
                   />
-                  {errors.confirmPassword && (
-                    <p className="text-red-500 text-xs mt-1">
-                      {errors.confirmPassword}
-                    </p>
-                  )}
+                  <div>
+                    <p className="font-semibold">{item.title}</p>
+                    <p className="text-sm text-orange-500">{item.time}</p>
+                  </div>
+                </Link>
+              ))}
+
+            </div>
+          </div>
+        </div>
+      )}
+      {isProfileOpen && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white w-[350px] p-6 rounded-xl relative shadow-lg">
+
+            <X
+              className="absolute top-4 right-4 cursor-pointer"
+              onClick={() => setIsProfileOpen(false)}
+            />
+
+            <h2 className="text-2xl font-bold text-center mb-4">
+              {loggedUser?.role === "admin" ? "Admin Profile" : "User Profile"}
+            </h2>
+
+            {loggedUser ? (
+              <>
+                <div className="flex justify-center">
+                  <img
+                    src={assets.UserProfilePic}
+                    className="w-60 h-60 rounded-full object-cover"
+                  />
                 </div>
-              )}
 
-              <button
-                type="submit"
-                className="w-full mt-2 bg-orange-500 text-white py-2 rounded-md hover:bg-orange-600 transition"
-              >
-                {isRegistering ? "Create Account" : "Login"}
-              </button>
-            </form>
+                <div className="text-center mt-5 mb-6">
+                  <p className="text-lg font-semibold">{loggedUser.name}</p>
+                  <p className="text-sm text-gray-500">{loggedUser.email}</p>
+                </div>
 
-            {role === "user" && (
-              <p className="text-center text-sm text-gray-600 mt-4">
-                {isRegistering ? (
-                  <>
-                    Already have an account?{" "}
-                    <button
-                      type="button"
-                      className="text-orange-500 font-medium hover:underline"
-                      onClick={() => setIsRegistering(false)}
-                    >
-                      Login
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    Don’t have an account?{" "}
-                    <button
-                      type="button"
-                      className="text-orange-500 font-medium hover:underline"
-                      onClick={() => setIsRegistering(true)}
-                    >
-                      Create New Account
-                    </button>
-                  </>
-                )}
-              </p>
+                <button
+                  onClick={handleLogout}
+                  className="w-full bg-orange-500 text-white py-2 rounded-md hover:bg-orange-600"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="text-center text-lg text-red-500">❌ User Not Found</p>
+                <button
+                  onClick={() => (window.location.href = "/")}
+                  className="w-full bg-blue-500 text-white py-2 rounded-md mt-4 hover:bg-blue-600"
+                >
+                  Login Now
+                </button>
+              </>
             )}
+
+          </div>
+        </div>
+      )}
+
+      {isWishlistOpen && (
+        <div className="fixed inset-0 z-50 flex justify-end">
+
+          <div
+            className="absolute inset-0 bg-black/50"
+            onClick={() => setIsWishlistOpen(false)}
+          />
+
+          <div className="relative w-[350px] h-full bg-white shadow-xl p-6 animate-slideLeft overflow-y-auto">
+
+            <X
+              className="absolute top-4 right-4 cursor-pointer"
+              onClick={() => setIsWishlistOpen(false)}
+            />
+
+            <h2 className="text-xl font-bold mb-4">Wishlist</h2>
+
+            {wishlist.length === 0 ? (
+              <p className="text-gray-600">No saved recipes yet.</p>
+            ) : (
+              <div className="flex flex-col gap-4 mt-4">
+                {wishlist.map((item) => (
+                  <div key={item._id} className="flex items-center justify-between border-b pb-3">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={item.image}
+                        className="w-16 h-16 rounded-lg object-cover"
+                      />
+                      <div>
+                        <p className="font-semibold">{item.title}</p>
+                        <p className="text-sm text-orange-500">{item.time}</p>
+                      </div>
+                    </div>
+
+                    <Trash2
+                      className="w-6 h-6 text-orange-500 cursor-pointer hover:text-orange-700"
+                      onClick={() => removeFromWishlist(item._id)}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+
           </div>
         </div>
       )}
