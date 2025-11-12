@@ -119,7 +119,6 @@ const Navbar = () => {
   };
   return (
     <>
-      {/* NAVBAR */}
       <div className="fixed top-0 left-0 right-0 flex justify-between items-center shadow-sm px-[100px] py-4 bg-white z-50">
         {/* Logo */}
         <div className="flex items-center gap-2">
